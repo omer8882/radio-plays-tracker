@@ -8,8 +8,8 @@
     "@mui/icons-material": "^5.8.4",
     "@mui/material": "^5.8.4",
     "@mui/x-date-pickers": "^7.14.0",
-    "@tanstack/react-query": "^5.108.2",
-    "axios": "^1.21.1",
+    "@tanstack/react-query": "^5.108.5",
+    "axios": "^1.22.0",
     "date-fns": "^3.6.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
@@ -27,9 +27,9 @@
     "@testing-library/dom": "10.4.2",
     "@testing-library/jest-dom": "7.0.1",
     "@testing-library/react": "16.3.3",
-    "@vitejs/plugin-react": "6.3.0",
+    "@vitejs/plugin-react": "6.3.1",
     "jsdom": "29.1.1",
-    "vite": "8.3.8",
-    "vitest": "5.1.1"
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
   }
 }
