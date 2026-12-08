@@ -1,6 +1,6 @@
 import React from 'react';
 import { Box, Typography, Avatar, Stack, Link } from '@mui/material';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import StreamingLinks from './StreamingLinks';
 import { AVATAR, RADIUS } from '../theme';
 

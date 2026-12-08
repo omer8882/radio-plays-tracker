@@ -1,5 +1,5 @@
 import React from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { Box, Typography, Alert, Divider, Avatar, Button } from '@mui/material';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
