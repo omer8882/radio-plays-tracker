@@ -1,6 +1,6 @@
 import React from 'react';
 import { Box, Container } from '@mui/material';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router';
 import TopToolbar from './components/AppBar';
 import HomePage from './pages/HomePage';
 import TopHitsPage from './pages/TopHitsPage';

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Box } from '@mui/material';
-import { Link as RouterLink } from 'react-router-dom';
+import { Link as RouterLink } from 'react-router';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import { ROW_MIN_HEIGHT } from '../theme';
 

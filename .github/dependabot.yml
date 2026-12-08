@@ -48,6 +48,11 @@ updates:
       # Drop this together with the Python upgrade below.
       - dependency-name: "numpy"
         versions: [">=2.5"]
+      # shazamio pins shazamio_core exactly, so Dependabot's grouped bump
+      # (shazamio 0.9 + core 1.2) cannot install. 0.9 also changes the audio
+      # fingerprint and needs a live test first: PR #70 does the upgrade.
+      - dependency-name: "shazamio"
+      - dependency-name: "shazamio_core"
     groups:
       recognizer:
         patterns: ["*"]

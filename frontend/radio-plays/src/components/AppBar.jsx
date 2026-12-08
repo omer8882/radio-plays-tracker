@@ -1,7 +1,7 @@
 import React from 'react';
 import { AppBar, Toolbar, Typography, Button, Box } from '@mui/material';
 import RadioIcon from '@mui/icons-material/Radio';
-import { Link as RouterLink, useLocation } from 'react-router-dom';
+import { Link as RouterLink, useLocation } from 'react-router';
 import GlobalSearch from './GlobalSearch';
 
 const NAV_ITEMS = [

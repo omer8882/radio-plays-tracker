@@ -1,5 +1,5 @@
 import React from 'react';
-import { Navigate, useSearchParams } from 'react-router-dom';
+import { Navigate, useSearchParams } from 'react-router';
 import { Box, Alert, CircularProgress } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { searchSongs } from '../api';
