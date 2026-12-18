@@ -40,7 +40,7 @@
         },
         {
             "name": "kan88",
-            "stream_url": "https://28033.live.streamtheworld.com/KAN_88.mp3",
+            "stream_url": "https://playerservices.streamtheworld.com/api/livestream-redirect/KAN_88.mp3",
             "last_song_recorded": null
         }
     ]
