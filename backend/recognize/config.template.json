@@ -31,9 +31,19 @@
         },
         {
             "name": "103fm",
-            "stream_url": "https://103fm-live.mediacast.co.il/103fm_aac",
+            "stream_url": "https://cdn.cybercdn.live/103FM/Live/icecast.audio",
             "last_song_recorded": null,
             "live_intro": 5
+        },
+        {
+            "name": "kan_gimel",
+            "stream_url": "https://27873.live.streamtheworld.com/KAN_GIMMEL.mp3",
+            "last_song_recorded": null
+        },
+        {
+            "name": "102fm",
+            "stream_url": "https://102.livecdn.biz/102fm_aac",
+            "last_song_recorded": null
         },
         {
             "name": "galatz",
@@ -42,7 +52,7 @@
         },
         {
             "name": "kan88",
-            "stream_url": "http://kanliveicy.media.kan.org.il/icy/kan88_mp3",
+            "stream_url": "https://28033.live.streamtheworld.com/KAN_88.mp3",
             "last_song_recorded": null
         }
     ]
