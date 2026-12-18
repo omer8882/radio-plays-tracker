@@ -18,9 +18,9 @@ export const STATION_INFO = {
   '100fm': { name: '100fm', displayName: '100FM', inLabel: 'ב-100FM', logo: fm100Logo, bgColor: '#cccc31' },
   eco99: { name: 'eco99', displayName: 'Eco 99FM', inLabel: 'ב-Eco 99FM', logo: eco99Logo, bgColor: '#BBDEFB' },
   glglz: { name: 'glglz', displayName: 'גלגלצ', inLabel: 'בגלגלצ', logo: glglzLogo, bgColor: '#D1C4E9' },
-  kan_gimel: { name: 'kan_gimel', displayName: 'כאן גימל', inLabel: 'בכאן גימל', logo: kanGimelLogo, bgColor: '#252525' },
-  '102fm': { name: '102fm', displayName: 'רדיו תל אביב', inLabel: 'ברדיו תל אביב', logo: fm102Logo, bgColor: '#070c68' },
-  '103fm': { name: '103fm', displayName: '103FM', inLabel: 'ב-103FM', logo: fm103Logo, bgColor: '#64D1DE' }
+  kan_gimel: { name: 'kan_gimel', displayName: 'כאן גימל', inLabel: 'בכאן גימל', logo: kanGimelLogo, bgColor: '#E8E3DE' },
+  '102fm': { name: '102fm', displayName: 'רדיו תל אביב', inLabel: 'ברדיו תל אביב', logo: fm102Logo, bgColor: '#DCE3F5' },
+  '103fm': { name: '103fm', displayName: '103FM', inLabel: 'ב-103FM', logo: fm103Logo, bgColor: '#BFECEF' }
 };
 
 // Stations currently offered in the UI, in RTL reading order: the first entry
