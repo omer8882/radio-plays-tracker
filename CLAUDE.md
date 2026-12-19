@@ -42,7 +42,7 @@ Verify before reporting:
 ```bash
 curl -sS -o /dev/null -w '%{http_code}\n' 'http://localhost:3000/'
 curl -sS -o /dev/null -w '%{http_code}\n' 'http://localhost:5050/api/top_hits?days=1'
-cat backend/recognize/recognizer.heartbeat   # should be within the last minute
+cat backend/recognize/recognizer.heartbeat   # touched after each station that succeeds
 ```
 
 Leave the services running afterwards. Never kill them to tidy up.

@@ -79,6 +79,10 @@ jobs:
           python -m compileall -q .
           python -c "import pydub, shazamio, requests, psycopg2, tqdm, zoneinfo; print('imports ok')"
 
+      - name: Unit tests
+        working-directory: backend/recognize
+        run: python -m unittest -v test_watchdog test_worker_concurrency
+
   # Known-vulnerable dependencies, separate from the builds so a security
   # finding is distinguishable at a glance from a broken build. The frontend is
   # not audited here: create-react-app's toolchain carries dozens of build-time

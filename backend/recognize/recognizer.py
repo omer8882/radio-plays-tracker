@@ -4,6 +4,7 @@ import os, sys, requests, time, base64, json
 from datetime import datetime, timezone, timedelta
 import asyncio
 from worker_concurrency import run_blocking, run_bounded
+from watchdog import ProgressWatchdog
 from dataclasses import dataclass
 from abc import ABC, abstractmethod
 from pathlib import Path
@@ -527,6 +528,9 @@ class TrackProcessor:
 class RadioPlaysTracker:
     STATION_TIMEOUT_SECONDS = 100
     MAX_CONCURRENT_STATIONS = 3
+    # A normal cycle takes a few minutes; with no successful station for this
+    # long the worker is wedged (e.g. after a network drop) and exits.
+    STALL_SECONDS = int(os.getenv('WORKER_STALL_SECONDS', '900'))
 
     def __init__(self):
         self.config_manager = ConfigManager()
@@ -545,6 +549,7 @@ class RadioPlaysTracker:
         self._require_registered_stations(db_connector)
         self.track_processor = TrackProcessor(db_connector, self.spotify_client, self.logger)
         self.heartbeat_path = self._resolve_heartbeat_path()
+        self.watchdog = ProgressWatchdog(self.STALL_SECONDS, self.logger)
     
     def _require_registered_stations(self, db_connector: PostgresConnector) -> None:
         """Refuse to start if config.json names a station the database lacks.
@@ -560,7 +565,8 @@ class RadioPlaysTracker:
             self.logger.critical(f"Not starting: {exc}", extra={'station': 'system'})
             raise
 
-    async def process_station(self, station: StationConfig) -> None:
+    async def process_station(self, station: StationConfig) -> bool:
+        """True when the station was sampled and handled without an error."""
         try:
             # Capture stream
             snippet_filepath = await run_blocking(
@@ -574,7 +580,7 @@ class RadioPlaysTracker:
             # Recognize song
             song_info = await SongRecognizer().recognize(snippet_filepath)
             if not song_info or 'track' not in song_info:
-                return
+                return True
             
             track = song_info['track']
             title, artist = track['title'], track['subtitle']
@@ -582,12 +588,14 @@ class RadioPlaysTracker:
             # Serialize Spotify, database and state access across stations.
             async with self.write_lock:
                 await run_blocking(self._store_track, station, track, title, artist)
+            return True
 
         except Exception as e:
             self.logger.error(
                 f"Error processing station '{station.name}': {str(e)}",
                 extra={'station': station.name}
             )
+            return False
     
     def _store_track(self, station, track, title, artist):
         # Search Spotify
@@ -613,6 +621,7 @@ class RadioPlaysTracker:
         
 
     async def run(self):
+        self.watchdog.start()
         while True:
             stations = self.config_manager.get_stations()
             self.logger.info(
@@ -623,7 +632,7 @@ class RadioPlaysTracker:
             async def process_one(station):
                 station_started = time.perf_counter()
                 try:
-                    await asyncio.wait_for(
+                    ok = await asyncio.wait_for(
                         self.process_station(station),
                         timeout=self.STATION_TIMEOUT_SECONDS
                     )
@@ -638,8 +647,11 @@ class RadioPlaysTracker:
                         f"Finished station '{station.name}' in {elapsed:.1f}s",
                         extra={'station': station.name}
                     )
-                finally:
-                    self._write_heartbeat()
+                    # Only real progress counts: a worker whose every station
+                    # fails or times out is as stuck as one that hangs.
+                    if ok:
+                        self.watchdog.progress()
+                        self._write_heartbeat()
             await run_bounded(stations, process_one, self.MAX_CONCURRENT_STATIONS)
             cycle_elapsed = time.perf_counter() - cycle_started
             self.logger.info(
