@@ -3,12 +3,13 @@ from pydub import AudioSegment
 import os, sys, requests, time, base64, json
 from datetime import datetime, timezone, timedelta
 import asyncio
+from worker_concurrency import run_blocking, run_bounded
 from dataclasses import dataclass
 from abc import ABC, abstractmethod
 from pathlib import Path
 #sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from helper import Helper
-from postgres_connector import PostgresConnector
+from postgres_connector import PostgresConnector, UnknownStationError
 from shazamio import Shazam
 
 # Timezone handling with fallback
@@ -525,6 +526,7 @@ class TrackProcessor:
 
 class RadioPlaysTracker:
     STATION_TIMEOUT_SECONDS = 100
+    MAX_CONCURRENT_STATIONS = 3
 
     def __init__(self):
         self.config_manager = ConfigManager()
@@ -533,19 +535,39 @@ class RadioPlaysTracker:
             self.config_manager.client_secret
         )
         self.stream_capture = StreamCapture()
+        # One recognizer for the worker's lifetime: shazamio 0.9 keeps a pooled
+        # HTTP session inside Shazam, so a new one per call leaks a session.
         self.song_recognizer = SongRecognizer()
+        self.write_lock = asyncio.Lock()
         self.logger = Helper.get_rotating_logger(
             'RadioPlaysFetch',
             log_file='radio_plays_fetch.log',
             station_info=True
         )
-        self.track_processor = TrackProcessor(PostgresConnector(), self.spotify_client, self.logger)
+        db_connector = PostgresConnector()
+        self._require_registered_stations(db_connector)
+        self.track_processor = TrackProcessor(db_connector, self.spotify_client, self.logger)
         self.heartbeat_path = self._resolve_heartbeat_path()
     
+    def _require_registered_stations(self, db_connector: PostgresConnector) -> None:
+        """Refuse to start if config.json names a station the database lacks.
+
+        Stations are registered by hand (see init-db.sql). Failing here makes a
+        forgotten registration impossible to miss, instead of plays silently
+        landing on the wrong station.
+        """
+        names = [station.name for station in self.config_manager.get_stations()]
+        try:
+            db_connector.require_stations(names)
+        except UnknownStationError as exc:
+            self.logger.critical(f"Not starting: {exc}", extra={'station': 'system'})
+            raise
+
     async def process_station(self, station: StationConfig) -> None:
         try:
             # Capture stream
-            snippet_filepath = self.stream_capture.capture(
+            snippet_filepath = await run_blocking(
+                self.stream_capture.capture,
                 station.stream_url,
                 station.name,
                 duration=10,
@@ -560,33 +582,39 @@ class RadioPlaysTracker:
             track = song_info['track']
             title, artist = track['title'], track['subtitle']
             
-            # Search Spotify
-            spotify_track, try_num = self.spotify_client.search_track(title, artist)
-            if not spotify_track:
-                self.logger.warning(
-                    f'Spotify did not find: {title} by {artist}',
-                    extra={'station': station.name}
-                )
-                return
-                
-            if spotify_track['id'] == station.last_song_recorded:
-                return
-            
-            self.logger.info(
-                f'Spotify found: {title} by {artist} ({try_num if try_num == 1 else f"{try_num}, orig: {title} by {artist}"})',
-                extra={'station': station.name}
-            )
-            
-            # Process track
-            self.track_processor.process_track(spotify_track, track, spotify_track, station.name)
-            self.config_manager.update_last_song_recorded(station.name, spotify_track['id'])
-            
+            # Serialize Spotify, database and state access across stations.
+            async with self.write_lock:
+                await run_blocking(self._store_track, station, track, title, artist)
+
         except Exception as e:
             self.logger.error(
                 f"Error processing station '{station.name}': {str(e)}",
                 extra={'station': station.name}
             )
     
+    def _store_track(self, station, track, title, artist):
+        # Search Spotify
+        spotify_track, try_num = self.spotify_client.search_track(title, artist)
+        if not spotify_track:
+            self.logger.warning(
+                f'Spotify did not find: {title} by {artist}',
+                extra={'station': station.name}
+            )
+            return
+            
+        if spotify_track['id'] == station.last_song_recorded:
+            return
+        
+        self.logger.info(
+            f'Spotify found: {title} by {artist} ({try_num if try_num == 1 else f"{try_num}, orig: {title} by {artist}"})',
+            extra={'station': station.name}
+        )
+        
+        # Process track
+        self.track_processor.process_track(spotify_track, track, spotify_track, station.name)
+        self.config_manager.update_last_song_recorded(station.name, spotify_track['id'])
+        
+
     async def run(self):
         while True:
             stations = self.config_manager.get_stations()
@@ -595,7 +623,7 @@ class RadioPlaysTracker:
                 extra={'station': 'system'}
             )
             cycle_started = time.perf_counter()
-            for station in stations:
+            async def process_one(station):
                 station_started = time.perf_counter()
                 try:
                     await asyncio.wait_for(
@@ -615,6 +643,7 @@ class RadioPlaysTracker:
                     )
                 finally:
                     self._write_heartbeat()
+            await run_bounded(stations, process_one, self.MAX_CONCURRENT_STATIONS)
             cycle_elapsed = time.perf_counter() - cycle_started
             self.logger.info(
                 f"Polling cycle completed in {cycle_elapsed:.1f}s",

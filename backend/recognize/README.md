@@ -38,6 +38,19 @@
   - **last_song_recorded**: Track ID of last recorded song (auto-updated)
   - **live_intro**: Optional delay in seconds for live streams
 
+### Adding a station
+
+Stations are registered by hand; the worker never creates one. Do all three:
+
+1. Add it to `config.json` and `config.template.json`.
+2. Register it in the database, and in `backend/dotnet-server/scripts/init-db.sql`
+   for fresh installs:
+   `INSERT INTO stations (name, display_name) VALUES ('<name>', '<Display Name>');`
+3. Add it to `frontend/radio-plays/src/constants/stations.js`.
+
+If step 2 is missed, the worker refuses to start and its log names the
+missing station. (It used to file such plays under glglz instead.)
+
 ## Environment Variables (Alternative)
 
 You can also use environment variables instead of `config.json`:

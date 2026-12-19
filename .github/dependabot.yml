@@ -44,10 +44,12 @@ updates:
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
-      # numpy 2.5+ needs Python 3.12; the recognizer image is python:3.11.
-      # Drop this together with the Python upgrade below.
-      - dependency-name: "numpy"
-        versions: [">=2.5"]
+      # shazamio pins shazamio_core exactly (0.9.0 needs core 2.0.0), and a
+      # new core usually changes the audio fingerprint. Dependabot can't bump
+      # the pair together, so they are upgraded by hand, with a live run of
+      # the worker before merging.
+      - dependency-name: "shazamio"
+      - dependency-name: "shazamio_core"
     groups:
       recognizer:
         patterns: ["*"]

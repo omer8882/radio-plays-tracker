@@ -8,13 +8,28 @@ from psycopg2.extras import Json, execute_values
 
 from helper import Helper
 
+
+class UnknownStationError(ValueError):
+    """A station the database does not know. Stations are registered by hand,
+    never created on the fly, so a typo or a forgotten step fails loudly."""
+
+    def __init__(self, names):
+        self.names = sorted(names)
+        super().__init__(
+            f"Station(s) not registered in the database: {', '.join(self.names)}. "
+            "Add each to the stations table first (and to "
+            "backend/dotnet-server/scripts/init-db.sql), e.g. "
+            "INSERT INTO stations (name, display_name) VALUES ('<name>', '<Display Name>');"
+        )
+
+
 class PostgresConnector:
     def __init__(self, station_name='glglz'):
         self.station_name = station_name
         log_path = os.getenv('WORKER_POSTGRES_LOG', 'postgres_indexing.log')
         self.logger = Helper.get_rotating_logger('PostgresScriptLogger', log_file=log_path)
         self.conn = self._get_db_connection()
-        self.station_id = self._get_or_create_station(station_name)
+        self.station_id = self._get_station_id(station_name)
 
     def _get_db_connection(self):
         """Create PostgreSQL database connection"""
@@ -35,28 +50,25 @@ class PostgresConnector:
             self.logger.error(f"Failed to connect to PostgreSQL: {e}")
             raise
 
-    def _get_or_create_station(self, station_name):
-        """Get station ID or create if doesn't exist"""
-        try:
-            with self.conn.cursor() as cur:
-                cur.execute("SELECT id FROM stations WHERE name = %s", (station_name,))
-                result = cur.fetchone()
-                if result:
-                    return result[0]
-                else:
-                    # Station doesn't exist, create it
-                    cur.execute(
-                        "INSERT INTO stations (name, display_name) VALUES (%s, %s) RETURNING id",
-                        (station_name, station_name.upper())
-                    )
-                    station_id = cur.fetchone()[0]
-                    self.conn.commit()
-                    self.logger.info(f"Created new station: {station_name} with ID {station_id}")
-                    return station_id
-        except Exception as e:
-            self.conn.rollback()
-            self.logger.error(f"Error getting/creating station: {e}")
-            raise
+    def _get_station_id(self, station_name):
+        """ID of a registered station. Never creates one: see UnknownStationError."""
+        with self.conn.cursor() as cur:
+            cur.execute("SELECT id FROM stations WHERE name = %s", (station_name,))
+            result = cur.fetchone()
+        if not result:
+            raise UnknownStationError([station_name])
+        return result[0]
+
+    def require_stations(self, station_names):
+        """Raise UnknownStationError if any of these stations is not registered."""
+        names = sorted(set(station_names))
+        with self.conn.cursor() as cur:
+            cur.execute("SELECT name FROM stations WHERE name = ANY(%s)", (names,))
+            known = {row[0] for row in cur.fetchall()}
+        self.conn.rollback()  # end the read-only transaction
+        missing = set(names) - known
+        if missing:
+            raise UnknownStationError(missing)
 
     def index_artists(self, artists):
         """Insert artists if they don't exist"""
@@ -241,14 +253,10 @@ class PostgresConnector:
     def index_play(self, full_record, station=None):
         """Insert a play record"""
         try:
-            station_id = self.station_id
-            if station:
-                # Get station ID for the specified station
-                with self.conn.cursor() as cur:
-                    cur.execute("SELECT id FROM stations WHERE name = %s", (station,))
-                    result = cur.fetchone()
-                    if result:
-                        station_id = result[0]
+            # Strict lookup: an unregistered station raises instead of falling
+            # back to the default station, which once filed two new stations'
+            # plays under glglz for a day.
+            station_id = self._get_station_id(station) if station else self.station_id
 
             with self.conn.cursor() as cur:
                 # Parse played_at timestamp
@@ -287,7 +295,7 @@ class PostgresConnector:
         station_name = next((s for s in station_names if s in file_name), self.station_name)
         if station_name != self.station_name:
             self.station_name = station_name
-            self.station_id = self._get_or_create_station(station_name)
+            self.station_id = self._get_station_id(station_name)
 
     def process_file(self, file_path):
         """Process a JSON file and save data to PostgreSQL"""
