@@ -21,7 +21,7 @@ dataclass-factory==2.16
 elastic-transport==8.19.1
 elasticsearch==8.19.3
 frozenlist==1.8.0
-idna==3.21
+idna==3.22
 multidict==6.9.1
 numpy==2.4.6
 propcache==0.5.4
