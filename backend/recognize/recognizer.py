@@ -9,7 +9,7 @@ from abc import ABC, abstractmethod
 from pathlib import Path
 #sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from helper import Helper
-from postgres_connector import PostgresConnector
+from postgres_connector import PostgresConnector, UnknownStationError
 from shazamio import Shazam
 
 # Timezone handling with fallback
@@ -541,9 +541,25 @@ class RadioPlaysTracker:
             log_file='radio_plays_fetch.log',
             station_info=True
         )
-        self.track_processor = TrackProcessor(PostgresConnector(), self.spotify_client, self.logger)
+        db_connector = PostgresConnector()
+        self._require_registered_stations(db_connector)
+        self.track_processor = TrackProcessor(db_connector, self.spotify_client, self.logger)
         self.heartbeat_path = self._resolve_heartbeat_path()
     
+    def _require_registered_stations(self, db_connector: PostgresConnector) -> None:
+        """Refuse to start if config.json names a station the database lacks.
+
+        Stations are registered by hand (see init-db.sql). Failing here makes a
+        forgotten registration impossible to miss, instead of plays silently
+        landing on the wrong station.
+        """
+        names = [station.name for station in self.config_manager.get_stations()]
+        try:
+            db_connector.require_stations(names)
+        except UnknownStationError as exc:
+            self.logger.critical(f"Not starting: {exc}", extra={'station': 'system'})
+            raise
+
     async def process_station(self, station: StationConfig) -> None:
         try:
             # Capture stream

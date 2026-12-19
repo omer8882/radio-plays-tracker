@@ -127,7 +127,9 @@ INSERT INTO stations (name, display_name) VALUES
     ('103fm', '103FM'),
     ('eco99', 'Eco 99FM'),
     ('galatz', 'Galatz (Galei tzahal)'),
-    ('kan88', 'Kan 88')
+    ('kan88', 'Kan 88'),
+    ('kan_gimel', 'Kan Gimel'),
+    ('102fm', 'Radio Tel Aviv 102FM')
 ON CONFLICT (name) DO NOTHING;
 
 -- =====================================================
