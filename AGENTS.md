@@ -95,8 +95,8 @@ git log --oneline --left-right HEAD...origin/main
 ```
 
 Do not run `git reset --hard`, clean untracked files, overwrite `.env`, or remove
-runtime state. The Pi contains ignored secrets, tunnel credentials, recognizer
-state, and deployment keys that must remain local.
+runtime state. The Pi contains ignored secrets, tunnel credentials, and
+recognizer state that must remain local.
 
 For an ordinary fast-forward deployment after local changes are pushed:
 
@@ -157,24 +157,6 @@ done | sort | uniq -c
 All counts should be `200`. For the direct cross-origin API, also verify a
 request with `Origin: https://mahushma.com` returns
 `Access-Control-Allow-Origin: https://mahushma.com`.
-
-## Current Pi Git caveat
-
-As of 2026-09-08, the Pi's radio checkout is intentionally not identical to
-`origin/main`:
-
-- Pi `main` contains old unpushed commit `3ca6711`, which changes only
-  `ops/recognizer/state.template.json`.
-- Pulling the production fix produced merge commit `684535f`, so Pi `main`
-  reports two commits ahead of `origin/main`.
-- `docker-compose.yml` has the user's uncommitted
-  `WORKER_CONFIG_PATH: /data/config.json` line.
-- Existing untracked deployment-key and recognizer-state files were preserved.
-
-Do not push, rewrite, or discard this Pi-only history without asking the user
-whether it should be retained. Future fetch/merge operations can still work,
-but `git pull --ff-only` will not work until this divergence is resolved.
-MaHuRaa's Pi checkout is clean and tracks `origin/main`.
 
 ## Handing work over for user testing
 
