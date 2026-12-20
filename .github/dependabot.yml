@@ -48,9 +48,15 @@ updates:
       # Drop this together with the Python upgrade below.
       - dependency-name: "numpy"
         versions: [">=2.5"]
-      # shazamio pins shazamio_core exactly, so Dependabot's grouped bump
-      # (shazamio 0.9 + core 1.2) cannot install. 0.9 also changes the audio
-      # fingerprint and needs a live test first: PR #70 does the upgrade.
+      # Staying on shazamio 0.8.1 / shazamio_core 1.1.2 on purpose. 0.9.0 was
+      # tried in PR #88 and rejected after a live worker run (2026-12-20):
+      # - it always sends the iphone device profile, which Shazam answers with
+      #   HTTP 429 almost every time (27 of 28; android/web 28 of 28), and
+      #   its 20 silent retries make stations hit the 100s timeout;
+      # - core 2.0's decoder can't read 102fm's AAC clips.
+      # It matched exactly the same songs, so it gains nothing. Also, shazamio
+      # pins its core exactly, which Dependabot's grouped bump can't handle.
+      # Don't retry without a live multi-cycle worker run on every station.
       - dependency-name: "shazamio"
       - dependency-name: "shazamio_core"
     groups:
