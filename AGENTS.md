@@ -95,8 +95,8 @@ git log --oneline --left-right HEAD...origin/main
 ```
 
 Do not run `git reset --hard`, clean untracked files, overwrite `.env`, or remove
-runtime state. The Pi contains ignored secrets, tunnel credentials, recognizer
-state, and deployment keys that must remain local.
+runtime state. The Pi contains ignored secrets, tunnel credentials, and
+recognizer state that must remain local.
 
 For an ordinary fast-forward deployment after local changes are pushed:
 
