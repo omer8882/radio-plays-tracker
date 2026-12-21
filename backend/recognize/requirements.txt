@@ -34,9 +34,9 @@ requests==2.34.2
 shazamio==0.8.1
 shazamio_core==1.1.2
 six==1.17.0
-tqdm==4.70.1
+tqdm==4.70.2
 typing-inspection==0.4.5
 typing_extensions==4.16.0
 tzdata==2026.6
-urllib3==2.8.0
+urllib3==2.8.1
 yarl==1.25.1
