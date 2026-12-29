@@ -202,6 +202,42 @@ public class PlayRepository : IPlayRepository
         };
     }
 
+    public async Task<List<(string Id, DateTime LastPlayedAt)>> GetTopSongIdsAsync(int days, int limit)
+    {
+        var now = Now;
+        var startDate = now.AddDays(-days);
+
+        var rows = await _context.Plays
+            .AsNoTracking()
+            .Where(p => p.PlayedAt >= startDate && p.PlayedAt <= now)
+            .GroupBy(p => p.SongId)
+            .Select(g => new { Id = g.Key, Plays = g.Count(), LastPlayed = g.Max(p => p.PlayedAt) })
+            .OrderByDescending(g => g.Plays)
+            .ThenByDescending(g => g.LastPlayed)
+            .Take(limit)
+            .ToListAsync();
+
+        return rows.Select(r => (r.Id, r.LastPlayed)).ToList();
+    }
+
+    public async Task<List<string>> GetTopArtistIdsAsync(int days, int limit)
+    {
+        var now = Now;
+        var startDate = now.AddDays(-days);
+
+        return await _context.Plays
+            .AsNoTracking()
+            .Where(p => p.PlayedAt >= startDate && p.PlayedAt <= now)
+            .SelectMany(p => p.Song.SongArtists.Select(sa => new { sa.ArtistId, p.PlayedAt }))
+            .GroupBy(x => x.ArtistId)
+            .Select(g => new { Id = g.Key, Plays = g.Count(), LastPlayed = g.Max(x => x.PlayedAt) })
+            .OrderByDescending(g => g.Plays)
+            .ThenByDescending(g => g.LastPlayed)
+            .Take(limit)
+            .Select(g => g.Id)
+            .ToListAsync();
+    }
+
     public async Task<PaginatedResult<TopArtistDto>> GetTopArtistsAsync(int days, string? stationName, int page, int pageSize)
     {
         var now = Now;

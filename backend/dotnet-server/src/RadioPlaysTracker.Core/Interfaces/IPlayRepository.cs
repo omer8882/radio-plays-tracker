@@ -8,6 +8,10 @@ public interface IPlayRepository
     Task<PaginatedResult<PlayDto>> GetStationPlaysAsync(string stationName, int page, int pageSize);
     Task<PaginatedResult<TopSongDetailDto>> GetTopSongsAsync(int days, string? stationName, int page, int pageSize);
     Task<PaginatedResult<TopArtistDto>> GetTopArtistsAsync(int days, string? stationName, int page, int pageSize);
+    /// <summary>Most played song ids with their last play, without the song details.</summary>
+    Task<List<(string Id, DateTime LastPlayedAt)>> GetTopSongIdsAsync(int days, int limit);
+    /// <summary>Most played artist ids, without the artist details.</summary>
+    Task<List<string>> GetTopArtistIdsAsync(int days, int limit);
     Task<List<PlayDto>> GetArtistPlaysAsync(string artistName, int limit = 100);
     Task<List<PlayDto>> GetArtistPlaysByIdAsync(string artistId, int limit = 100);
     Task<List<TopHitDto>> GetTopHitsAsync(int days = 7, int topN = 5);
