@@ -77,6 +77,12 @@ builder.Services.AddOutputCache(options =>
     options.AddPolicy("Aggregates", policy => policy
         .Expire(TimeSpan.FromMinutes(5))
         .SetVaryByHeader("Origin"));
+
+    // The body never depends on the request's host, so the site's and the API's
+    // hostnames share one copy instead of each building its own.
+    options.AddPolicy("Sitemap", policy => policy
+        .Expire(TimeSpan.FromHours(6))
+        .SetVaryByHost(false));
 });
 
 // One shared ceiling for the public usage counters, so a script cannot hammer the

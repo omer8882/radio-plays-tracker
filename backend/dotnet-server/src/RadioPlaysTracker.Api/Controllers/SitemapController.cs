@@ -34,7 +34,7 @@ public class SitemapController : ControllerBase
     }
 
     [HttpGet("sitemap.xml")]
-    [OutputCache(Duration = 3600)]
+    [OutputCache(PolicyName = "Sitemap")]
     [Produces("application/xml")]
     public async Task<IActionResult> GetSitemap(
         [FromQuery] int songs = MaxSongs,
@@ -49,8 +49,8 @@ public class SitemapController : ControllerBase
         // is http, and the API is also reachable on its own hostname.
         const string baseUrl = SeoController.Origin;
 
-        var topSongs = await _playRepository.GetTopSongsAsync(days, null, 0, songs);
-        var topArtists = await _playRepository.GetTopArtistsAsync(days, null, 0, artists);
+        var topSongs = await _playRepository.GetTopSongIdsAsync(days, songs);
+        var topArtists = await _playRepository.GetTopArtistIdsAsync(days, artists);
 
         var settings = new XmlWriterSettings { Indent = true, Encoding = new UTF8Encoding(false), Async = true };
         var buffer = new Utf8StringWriter();
@@ -77,14 +77,14 @@ public class SitemapController : ControllerBase
                 WriteUrl(writer, $"{baseUrl}/station/{station.Name}", station.LastPlayedAt, "daily", "0.8");
             }
 
-            foreach (var song in topSongs.Items)
+            foreach (var song in topSongs)
             {
                 WriteUrl(writer, $"{baseUrl}/song/{Uri.EscapeDataString(song.Id)}", song.LastPlayedAt, "weekly", "0.7");
             }
 
-            foreach (var artist in topArtists.Items)
+            foreach (var artist in topArtists)
             {
-                WriteUrl(writer, $"{baseUrl}/artist/{Uri.EscapeDataString(artist.Id)}", null, "weekly", "0.6");
+                WriteUrl(writer, $"{baseUrl}/artist/{Uri.EscapeDataString(artist)}", null, "weekly", "0.6");
             }
 
             writer.WriteEndElement();
