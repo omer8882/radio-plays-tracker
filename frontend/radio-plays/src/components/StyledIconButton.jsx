@@ -1,11 +1,12 @@
 import React from 'react';
 import { IconButton, Box } from '@mui/material';
 
-const StyledIconButton = ({ href, ariaLabel, iconSrc, iconSize = 30 }) => {
+const StyledIconButton = ({ href, ariaLabel, iconSrc, iconSize = 30, onClick }) => {
   return (
     <IconButton
       component="a"
       href={href}
+      onClick={onClick}
       target="_blank"
       rel="noopener noreferrer"
       sx={{ 

@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
+# Usage counters: keeps crawlers that run JavaScript out of the numbers.
+Disallow: /api/usage
 
 # Song and artist pages carry the long-tail value; nothing here is private.
 Sitemap: https://mahushma.com/sitemap.xml

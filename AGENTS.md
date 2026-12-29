@@ -129,6 +129,18 @@ like the MaHuRaa and MaHushma Friends backups. See [BACKUP.md](BACKUP.md) before
 the database, the backup scripts, or the Postgres version in `docker-compose.yml` (the
 backup image `postgres:16-alpine` must match the server's major version).
 
+## Usage counters and privacy
+
+- `./deploy/usage-report.sh [days]` prints page views, song opens, searches and
+  clicks out to streaming services from the `usage_daily` table. Cloudflare Web
+  Analytics (also enabled) covers referrers, countries, devices and page speed.
+- The public `/privacy` page states that the site sets no cookies and keeps no IP
+  addresses, visitor ids or search text. Any change that adds an analytics tool,
+  cookies, ads, accounts, a third-party host or fuller request logging must update
+  `frontend/radio-plays/src/pages/PrivacyPage.jsx` in the same change.
+- `frontend/radio-plays/src/constants/site.js` must hold the operator's name and a
+  working contact address before the page is deployed.
+
 ## Required verification
 
 After routing or deployment changes, check all layers rather than treating one

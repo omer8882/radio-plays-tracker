@@ -1,6 +1,7 @@
 import React from 'react';
 import { Box } from '@mui/material';
 import StyledIconButton from './StyledIconButton';
+import { trackUsage } from '../usage';
 import SpotifyIcon from '../assets/spotify-icon.png';
 import AppleMusicIcon from '../assets/apple-music-icon.png';
 import YouTubeIcon from '../assets/youtube-icon.png';
@@ -18,6 +19,7 @@ const StreamingLinks = ({ streamingLinks, title, artist }) => {
       {spotifyLink && (
         <StyledIconButton
           href={spotifyLink}
+          onClick={() => trackUsage('outbound', 'spotify')}
           ariaLabel="Spotify"
           iconSrc={SpotifyIcon}
           iconSize={iconSize}
@@ -27,6 +29,7 @@ const StreamingLinks = ({ streamingLinks, title, artist }) => {
       {appleMusicLink && (
         <StyledIconButton
           href={appleMusicLink}
+          onClick={() => trackUsage('outbound', 'apple_music')}
           ariaLabel="Apple Music"
           iconSrc={AppleMusicIcon}
           iconSize={iconSize}
@@ -36,6 +39,7 @@ const StreamingLinks = ({ streamingLinks, title, artist }) => {
       {youtubeLink && (
         <StyledIconButton
           href={youtubeLink}
+          onClick={() => trackUsage('outbound', 'youtube')}
           ariaLabel="YouTube"
           iconSrc={YouTubeIcon}
           iconSize={iconSize}

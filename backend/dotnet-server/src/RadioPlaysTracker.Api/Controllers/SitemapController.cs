@@ -45,7 +45,9 @@ public class SitemapController : ControllerBase
         artists = Math.Clamp(artists, 0, 5000);
         days = Math.Clamp(days, 1, 3650);
 
-        var baseUrl = $"{Request.Scheme}://{Request.Host}";
+        // Not taken from the request: TLS ends at Cloudflare, so the scheme seen here
+        // is http, and the API is also reachable on its own hostname.
+        const string baseUrl = "https://mahushma.com";
 
         var topSongs = await _playRepository.GetTopSongsAsync(days, null, 0, songs);
         var topArtists = await _playRepository.GetTopArtistsAsync(days, null, 0, artists);
