@@ -1,8 +1,10 @@
 using System;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using RadioPlaysTracker.Core.Interfaces;
 using RadioPlaysTracker.Infrastructure.Data;
 using RadioPlaysTracker.Infrastructure.Repositories;
+using RadioPlaysTracker.Api.Controllers;
 using RadioPlaysTracker.Api.Mcp;
 using ModelContextProtocol.Server;
 
@@ -26,6 +28,7 @@ builder.Services.AddScoped<ISongRepository, SongRepository>();
 builder.Services.AddScoped<IStationRepository, StationRepository>();
 builder.Services.AddScoped<IArtistRepository, ArtistRepository>();
 builder.Services.AddScoped<IAlbumRepository, AlbumRepository>();
+builder.Services.AddScoped<IUsageRepository, UsageRepository>();
 
 // Configure MCP Server
 builder.Services.AddMcpServer()
@@ -76,6 +79,18 @@ builder.Services.AddOutputCache(options =>
         .SetVaryByHeader("Origin"));
 });
 
+// One shared ceiling for the public usage counters, so a script cannot hammer the
+// database through them. Not per visitor, because that would mean tracking IPs.
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddFixedWindowLimiter(UsageController.RateLimitPolicy, limiter =>
+    {
+        limiter.PermitLimit = 600;
+        limiter.Window = TimeSpan.FromMinutes(1);
+    });
+});
+
 // Configure Swagger/OpenAPI
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
@@ -107,6 +122,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseAuthorization();
+
+app.UseRateLimiter();
 
 // Must sit after routing/CORS and before endpoints so cached responses still
 // carry the correct CORS headers.

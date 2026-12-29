@@ -66,16 +66,20 @@ const SongPage = () => {
   const playingIndexes = nowPlayingIndexes(plays);
 
   if (detailsQuery.isError) {
+    // Only a missing song is hidden from search; a passing outage must not be.
+    const missing = detailsQuery.error?.response?.status === 404;
     return (
       <Box dir="rtl" sx={{ mt: 4 }}>
+        {missing && <PageMeta title="השיר לא נמצא" path={`/song/${songId}`} noIndex />}
         <Alert severity="error">לא הצלחנו לטעון את פרטי השיר.</Alert>
       </Box>
     );
   }
 
   const artistNames = (song?.artists || []).map((a) => a.name).join(', ');
+  const songTitle = song ? `${song.name}${artistNames ? ` - ${artistNames}` : ''}` : '';
   const metaDescription = song
-    ? `כל ההשמעות של ${song.name}${artistNames ? ` - ${artistNames}` : ''} ברדיו הישראלי.`
+    ? `מתי ואיפה הושמע ${songTitle} ברדיו? כל ההשמעות לפי תחנה, תאריך ושעה.`
     : undefined;
 
   const jsonLd = song
@@ -102,13 +106,16 @@ const SongPage = () => {
 
   return (
     <Box>
-      <PageMeta
-        title={song ? `${song.name}${artistNames ? ` - ${artistNames}` : ''}` : undefined}
-        description={metaDescription}
-        path={`/song/${songId}`}
-        image={song?.imageUrl}
-        jsonLd={jsonLd}
-      />
+      {/* Until the song loads, the tags the server put in the page stay in place. */}
+      {song && (
+        <PageMeta
+          title={`${songTitle}: השמעות ברדיו`}
+          description={metaDescription}
+          path={`/song/${songId}`}
+          image={song.imageUrl}
+          jsonLd={jsonLd}
+        />
+      )}
 
       <Box dir="rtl" sx={{ mb: 1 }}>
         <Button

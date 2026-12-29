@@ -41,6 +41,7 @@ const TopToolbar = () => {
           <RadioIcon fontSize="small" />
           <Typography
             variant="subtitle1"
+            component="span"
             sx={{ fontWeight: 700, whiteSpace: 'nowrap', fontSize: { xs: '0.9rem', sm: '1rem' } }}
           >
             מה הושמע ברדיו

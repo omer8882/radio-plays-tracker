@@ -21,12 +21,12 @@ public class SitemapController : ControllerBase
 
     // Sitemaps cap at 50,000 URLs per file. We stay well under so a single file
     // remains valid and no sitemap index is needed.
-    private const int MaxSongs = 2000;
-    private const int MaxArtists = 500;
+    private const int MaxSongs = 10000;
+    private const int MaxArtists = 5000;
     private const int DefaultWindowDays = 365;
     private const int StationStaleAfterDays = 30;
 
-    private static readonly string[] StaticPaths = ["/", "/top-hits"];
+    private static readonly string[] StaticPaths = ["/", "/top-hits", "/contact"];
 
     public SitemapController(IPlayRepository playRepository)
     {
@@ -45,7 +45,9 @@ public class SitemapController : ControllerBase
         artists = Math.Clamp(artists, 0, 5000);
         days = Math.Clamp(days, 1, 3650);
 
-        var baseUrl = $"{Request.Scheme}://{Request.Host}";
+        // Not taken from the request: TLS ends at Cloudflare, so the scheme seen here
+        // is http, and the API is also reachable on its own hostname.
+        const string baseUrl = SeoController.Origin;
 
         var topSongs = await _playRepository.GetTopSongsAsync(days, null, 0, songs);
         var topArtists = await _playRepository.GetTopArtistsAsync(days, null, 0, artists);

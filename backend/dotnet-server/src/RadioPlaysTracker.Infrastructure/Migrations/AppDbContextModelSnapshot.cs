@@ -18,7 +18,7 @@ namespace RadioPlaysTracker.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.8")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -310,6 +310,31 @@ namespace RadioPlaysTracker.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("stations", (string)null);
+                });
+
+            modelBuilder.Entity("RadioPlaysTracker.Core.Models.UsageCount", b =>
+                {
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("date")
+                        .HasColumnName("day");
+
+                    b.Property<string>("Event")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("event");
+
+                    b.Property<string>("Label")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("label");
+
+                    b.Property<long>("Count")
+                        .HasColumnType("bigint")
+                        .HasColumnName("count");
+
+                    b.HasKey("Day", "Event", "Label");
+
+                    b.ToTable("usage_daily", (string)null);
                 });
 
             modelBuilder.Entity("RadioPlaysTracker.Core.Models.AlbumArtist", b =>

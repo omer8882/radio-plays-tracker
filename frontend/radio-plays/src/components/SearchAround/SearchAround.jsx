@@ -4,6 +4,7 @@ import axios from 'axios';
 import SearchAroundBar from './SearchAroundBar';
 import SearchResultsPopover from '../SearchResultsPopover';
 import { API_BASE_URL } from '../../config';
+import { trackUsage } from '../../usage';
 import { ROW_MIN_HEIGHT } from '../../theme';
 
 const SearchAround = () => {
@@ -14,6 +15,7 @@ const SearchAround = () => {
   const textFieldRef = useRef(null);
 
   const handleSearch = async ({ date, time, station }) => {
+    trackUsage('time_search');
     // Combine date and time into a single timestamp
     const timestamp = new Date(date);
     timestamp.setHours(time.getHours());

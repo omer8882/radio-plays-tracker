@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { Box, Typography, Paper, List, ListItem } from '@mui/material';
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
+import { Link as RouterLink } from 'react-router';
 import { ROW_MIN_HEIGHT } from '../theme';
+import { onPlainClick, songPath } from '../utils/links';
 import { fetchTopHits, queryKeys } from '../api';
 import { useSongModal } from '../hooks/useSongModal';
 import SectionColumn from './SectionColumn';
@@ -61,7 +63,9 @@ const TopHits = () => {
           <ListItem
             button
             key={i}
-            onClick={() => openSong(hit.id)}
+            component={RouterLink}
+            to={songPath(hit.id)}
+            onClick={onPlainClick(() => openSong(hit.id))}
             sx={{
               display: 'flex',
               width: '100%',

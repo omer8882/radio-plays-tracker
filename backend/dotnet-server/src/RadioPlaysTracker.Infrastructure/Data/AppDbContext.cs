@@ -17,6 +17,7 @@ public class AppDbContext : DbContext
     public DbSet<Play> Plays => Set<Play>();
     public DbSet<SongArtist> SongArtists => Set<SongArtist>();
     public DbSet<AlbumArtist> AlbumArtists => Set<AlbumArtist>();
+    public DbSet<UsageCount> UsageCounts => Set<UsageCount>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -30,5 +31,6 @@ public class AppDbContext : DbContext
         modelBuilder.ApplyConfiguration(new PlayConfiguration());
         modelBuilder.ApplyConfiguration(new SongArtistConfiguration());
         modelBuilder.ApplyConfiguration(new AlbumArtistConfiguration());
+        modelBuilder.ApplyConfiguration(new UsageCountConfiguration());
     }
 }

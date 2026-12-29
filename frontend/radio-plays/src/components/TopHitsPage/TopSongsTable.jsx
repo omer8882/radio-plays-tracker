@@ -11,6 +11,8 @@ import {
   TableRow,
   Typography
 } from '@mui/material';
+import { Link as RouterLink } from 'react-router';
+import { onPlainClick, songPath } from '../../utils/links';
 import StationBreakdown from '../StationBreakdown';
 import { AVATAR } from '../../theme';
 import Pagination from '../Pagination';
@@ -145,15 +147,6 @@ const TopSongsTable = ({
                 onSongClick(song.id);
               }
             };
-            const handleRowKeyDown = (event) => {
-              if (!onSongClick) {
-                return;
-              }
-              if (event.key === 'Enter' || event.key === ' ') {
-                event.preventDefault();
-                onSongClick(song.id);
-              }
-            };
 
             const { dateLabel, timeLabel } = formatDateTimeParts(song.lastPlayedAt);
 
@@ -162,9 +155,6 @@ const TopSongsTable = ({
                 key={song.id}
                 hover
                 onClick={handleRowClick}
-                onKeyDown={handleRowKeyDown}
-                tabIndex={onSongClick ? 0 : undefined}
-                role={onSongClick ? 'button' : undefined}
                 sx={{ cursor: onSongClick ? 'pointer' : 'default' }}
               >
                 <TableCell align="center" className="num" sx={{ width: { xs: '5%', sm: '5%' } }}>{rank}</TableCell>
@@ -180,7 +170,10 @@ const TopSongsTable = ({
                 <TableCell align="right" sx={{ width: { xs: '42%', sm: '28%' } }}>
                   <Typography 
                     variant="subtitle1"
-                    sx={{ lineHeight: 1.3 }}
+                    component={RouterLink}
+                    to={songPath(song.id)}
+                    onClick={onPlainClick(handleRowClick)}
+                    sx={{ display: 'block', lineHeight: 1.3, color: 'inherit', textDecoration: 'none' }}
                   >
                     {song.title}
                   </Typography>

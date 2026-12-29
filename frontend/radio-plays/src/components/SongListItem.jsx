@@ -1,9 +1,11 @@
 // SongListItem.js
 import React from 'react';
 import { ListItem, Box, Typography } from '@mui/material';
+import { Link as RouterLink } from 'react-router';
 import EqualizerIcon from './EqualizerIcon';
 import { dayLabel } from '../utils/dates';
 import { ROW_MIN_HEIGHT } from '../theme';
+import { onPlainClick, songPath } from '../utils/links';
 
 // `isPlaying` is decided by the list, which knows which play is the newest.
 const SongListItem = ({ song, onClick, isPlaying = false }) => {
@@ -17,7 +19,9 @@ const SongListItem = ({ song, onClick, isPlaying = false }) => {
     return (
         <ListItem
           button
-          onClick={onClick}
+          {...(song?.id
+            ? { component: RouterLink, to: songPath(song.id), onClick: onPlainClick(onClick) }
+            : { onClick })}
           className="song-list-item"
           sx={{
               display: 'flex',

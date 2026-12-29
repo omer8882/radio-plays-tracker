@@ -4,17 +4,20 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#000000" />
-    <meta
-      name="description"
-      content="מה הושמע ברדיו: מה הושמע בגלגלצ, מה הושמע רדיוס 100, מה הושמע אקו 99, מה הושמע בגלי צהל "
-    />
     <meta name="google-site-verification" content="gP3DxIGZGk7Dqk9Lb6Db9Ts-hDk_LcfOrRTgYFrYi9w" />
     <link rel="icon" href="/favicon.png" />
     <link rel="manifest" href="/manifest.json" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&display=swap" />
+    <!--
+      Per-page title and preview tags. In production nginx (SSI) replaces the block
+      below with tags from the API's /seo/head, so WhatsApp and search engines see
+      them without running JavaScript. If that fails, or without nginx, the block
+      itself is used. data-rh lets react-helmet-async take the tags over.
+    -->
+    <!--# block name="default_head" -->
     <title>מה הושמע ברדיו</title>
+    <meta data-rh="true" name="description" content="איזה שיר הושמע עכשיו ברדיו? כל השירים לפי תחנה ושעה: גלגלצ, אקו 99, 100FM, כאן 88, גל&quot;צ ועוד." />
+    <!--# endblock -->
+    <!--# include virtual="/__head" stub="default_head" -->
   </head>
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>

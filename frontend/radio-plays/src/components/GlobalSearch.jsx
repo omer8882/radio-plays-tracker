@@ -8,6 +8,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import { searchSongs, queryKeys } from '../api';
 import { useSongModal } from '../hooks/useSongModal';
+import { trackUsage } from '../usage';
 import { AVATAR, RADIUS } from '../theme';
 
 const MIN_QUERY_LENGTH = 2;
@@ -92,6 +93,7 @@ const GlobalSearch = () => {
           }}
           onChange={(_, option) => {
             if (option && typeof option !== 'string') {
+              trackUsage('search_select');
               openSong(option.id);
               close();
             }

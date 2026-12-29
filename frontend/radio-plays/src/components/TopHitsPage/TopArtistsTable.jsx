@@ -1,5 +1,5 @@
 import React from 'react';
-import { useNavigate } from 'react-router';
+import { Link as RouterLink, useNavigate } from 'react-router';
 import {
   Alert,
   Avatar,
@@ -12,6 +12,7 @@ import {
   TableRow,
   Typography
 } from '@mui/material';
+import { artistPath, onPlainClick } from '../../utils/links';
 import Pagination from '../Pagination';
 
 const TopArtistsTable = ({
@@ -28,7 +29,7 @@ const TopArtistsTable = ({
   const navigate = useNavigate();
 
   const handleArtistClick = (artistId) => {
-    navigate(`/artist/${encodeURIComponent(artistId)}`);
+    navigate(artistPath(artistId));
   };
 
   return (
@@ -96,7 +97,10 @@ const TopArtistsTable = ({
                 <TableCell align="center" sx={{ width: { xs: '32%', sm: '28%' } }}>
                   <Typography 
                     variant="subtitle1"
-                    sx={{ lineHeight: 1.3 }}
+                    component={RouterLink}
+                    to={artistPath(artist.id)}
+                    onClick={onPlainClick(() => handleArtistClick(artist.id))}
+                    sx={{ display: 'block', lineHeight: 1.3, color: 'inherit', textDecoration: 'none' }}
                   >
                     {artist.name}
                   </Typography>

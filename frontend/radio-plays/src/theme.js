@@ -86,7 +86,7 @@ const theme = createTheme({
   // a raw fontSize. Sizes are deliberately flat across breakpoints — the old
   // per-breakpoint nudges (0.83 -> 0.9rem) were invisible and just added noise.
   typography: {
-    fontFamily: "'Heebo', 'Segoe UI', system-ui, -apple-system, sans-serif",
+    fontFamily: "'Heebo Variable', 'Segoe UI', system-ui, -apple-system, sans-serif",
     h4: { fontSize: '1.5rem', fontWeight: 700, lineHeight: 1.25, letterSpacing: '-0.01em' },
     h5: { fontSize: '1.25rem', fontWeight: 600, lineHeight: 1.3 },
     h6: { fontSize: '1.125rem', fontWeight: 600, lineHeight: 1.35 },
