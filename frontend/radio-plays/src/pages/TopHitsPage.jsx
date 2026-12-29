@@ -59,13 +59,13 @@ const TopHitsPage = () => {
   return (
     <Box>
       <PageMeta
-        title="הלהיטים"
-        description="השירים והאמנים הכי מושמעים ברדיו הישראלי."
+        title="להיטים: השירים הכי מושמעים ברדיו"
+        description="השירים והאמנים הכי מושמעים ברדיו הישראלי בשבוע ובחודש האחרון, לפי תחנה."
         path="/top-hits"
       />
 
       <Box dir="rtl" sx={{ mb: 4 }}>
-        <Typography variant="h4" gutterBottom>
+        <Typography variant="h4" component="h1" gutterBottom>
           הלהיטים
         </Typography>
         <Typography variant="body1" color="text.secondary">

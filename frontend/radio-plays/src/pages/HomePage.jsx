@@ -13,9 +13,10 @@ import PageMeta from '../components/PageMeta';
 const HomePage = () => (
   <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
     <PageMeta
-      description="מה הושמע ברדיו הישראלי - השמעות אחרונות ולהיטים מכל התחנות."
+      description="איזה שיר הושמע עכשיו ברדיו? כל השירים לפי תחנה ושעה: גלגלצ, אקו 99, 100FM, כאן 88, גל&quot;צ ועוד."
       path="/"
     />
+    <Box component="h1" sx={{ position: 'absolute', width: '1px', height: '1px', m: 0, overflow: 'hidden', clipPath: 'inset(50%)', whiteSpace: 'nowrap' }}>מה הושמע ברדיו</Box>
     <SearchAround />
 
     <Box

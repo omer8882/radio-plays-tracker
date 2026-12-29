@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { HelmetProvider } from 'react-helmet-async';
 import App from './App';
+import SongListItem from './components/SongListItem';
 import StreamingLinks from './components/StreamingLinks';
 import { pageLabel } from './usage';
 
@@ -49,6 +50,29 @@ test('the footer leads to the privacy page and both views are counted once', () 
 test('opening a shared song link counts the page and the song', () => {
   renderApp('/top-hits?song=abc');
   expect(sent.sort()).toEqual(['page_view:top_hits', 'song_open:']);
+});
+
+test('every station page is reachable through a real link', () => {
+  renderApp('/');
+  const link = screen.getByRole('link', { name: 'מה הושמע בגלגלצ' });
+  expect(link.getAttribute('href')).toBe('/station/glglz');
+});
+
+test('a song row is a real link that opens the modal on a plain click only', () => {
+  const open = vi.fn();
+  render(<MemoryRouter><SongListItem song={{ id: 'a b', title: 'Song' }} onClick={open} /></MemoryRouter>);
+  const link = screen.getByRole('link');
+  expect(link.getAttribute('href')).toBe('/song/a%20b');
+  fireEvent.click(link, { ctrlKey: true });
+  expect(open).not.toHaveBeenCalled();
+  fireEvent.click(link);
+  expect(open).toHaveBeenCalledTimes(1);
+});
+
+test('the contact page offers the site address', () => {
+  renderApp('/contact');
+  const hrefs = screen.getAllByRole('link').map((a) => a.getAttribute('href'));
+  expect(hrefs.filter((href) => href.startsWith('mailto:contact@mahushma.com'))).toHaveLength(4);
 });
 
 test('streaming clicks are counted by service only', () => {

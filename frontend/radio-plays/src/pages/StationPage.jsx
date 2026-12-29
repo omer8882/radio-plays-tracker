@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router';
+import { Link as RouterLink, useParams, useNavigate } from 'react-router';
 import { Box, Typography, Paper, Alert, IconButton, List } from '@mui/material';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
@@ -13,6 +13,7 @@ import { DAY_OPTIONS } from '../constants/dayRanges';
 import { STATION_INFO } from '../constants/stations';
 import { useSongModal } from '../hooks/useSongModal';
 import { AVATAR, RADIUS } from '../theme';
+import { artistPath, onPlainClick, songPath } from '../utils/links';
 import {
   fetchStationPlays, fetchStations, fetchTopSongs, fetchTopArtists, queryKeys
 } from '../api';
@@ -25,15 +26,18 @@ const PANELS = [
   { value: 'artists', label: 'אמנים מובילים' }
 ];
 
-const RankRow = ({ index, title, subtitle, plays, imageUrl, onClick }) => (
+const RankRow = ({ index, title, subtitle, plays, imageUrl, to, onClick }) => (
   <Box
+    component={RouterLink}
+    to={to}
     onClick={onClick}
     sx={{
       display: 'flex', alignItems: 'center', gap: 1.5,
       px: 1.5, py: 1, minHeight: 56,
       backgroundColor: 'app.overlay',
-      cursor: onClick ? 'pointer' : 'default',
-      '&:hover': onClick ? { backgroundColor: 'app.overlayStrong' } : {}
+      color: 'inherit',
+      textDecoration: 'none',
+      '&:hover': { backgroundColor: 'app.overlayStrong' }
     }}
   >
     <Typography variant="subtitle1" className="num" color="text.secondary" sx={{ minWidth: 22 }}>
@@ -109,6 +113,7 @@ const StationPage = () => {
   if (!info && stationsQuery.isFetched && !summary) {
     return (
       <Box dir="rtl" sx={{ mt: 4 }}>
+        <PageMeta title="התחנה לא נמצאה" path={`/station/${stationName}`} noIndex />
         <Alert severity="error">התחנה לא נמצאה.</Alert>
       </Box>
     );
@@ -117,8 +122,8 @@ const StationPage = () => {
   return (
     <Box>
       <PageMeta
-        title={heading}
-        description={`${heading} — השמעות אחרונות, השירים והאמנים המושמעים ביותר.`}
+        title={`${heading} היום - רשימת השירים והשעות`}
+        description={`${heading}? כל השירים שהושמעו לפי שעה, מתעדכן לאורך היום, והשירים והאמנים המושמעים ביותר.`}
         path={`/station/${stationName}`}
         jsonLd={{
           '@context': 'https://schema.org',
@@ -249,7 +254,8 @@ const StationPage = () => {
                 subtitle={song.artist}
                 plays={song.plays}
                 imageUrl={song.imageUrl}
-                onClick={() => openSong(song.id)}
+                to={songPath(song.id)}
+                onClick={onPlainClick(() => openSong(song.id))}
               />
             ))}
           </List>
@@ -271,7 +277,7 @@ const StationPage = () => {
                 subtitle={`${artist.uniqueSongs} שירים שונים`}
                 plays={artist.plays}
                 imageUrl={artist.imageUrl}
-                onClick={() => navigate(`/artist/${encodeURIComponent(artist.id)}`)}
+                to={artistPath(artist.id)}
               />
             ))}
           </List>

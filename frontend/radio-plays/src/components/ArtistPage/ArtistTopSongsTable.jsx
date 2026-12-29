@@ -13,6 +13,8 @@ import {
   Typography
 } from '@mui/material';
 import { fetchArtistTopHits, queryKeys } from '../../api';
+import { Link as RouterLink } from 'react-router';
+import { onPlainClick, songPath } from '../../utils/links';
 import SegmentedControl from '../SegmentedControl';
 
 const ARTIST_RANGE_OPTIONS = [
@@ -113,9 +115,10 @@ const ArtistTopSongsTable = ({ artistId, onSongClick }) => {
                   <TableCell align="right" sx={{ width: { xs: '60%', sm: '57%' } }}>
                     <Typography 
                       variant="subtitle1"
-                      sx={{
-                        lineHeight: 1.3
-                      }}
+                      component={RouterLink}
+                      to={songPath(song.id)}
+                      onClick={onPlainClick(() => onSongClick && onSongClick(song.id))}
+                      sx={{ display: 'block', lineHeight: 1.3, color: 'inherit', textDecoration: 'none' }}
                     >
                       {song.title}
                     </Typography>

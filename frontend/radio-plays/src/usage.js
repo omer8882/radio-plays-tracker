@@ -19,6 +19,7 @@ const PAGE_LABELS = [
   [/^\/station\/[^/]+\/?$/, 'station'],
   [/^\/song\/[^/]+\/?$/, 'song'],
   [/^\/artist\/[^/]+\/?$/, 'artist'],
+  [/^\/contact\/?$/, 'contact'],
   [/^\/privacy\/?$/, 'privacy']
 ];
 

@@ -125,15 +125,19 @@ const ArtistPage = () => {
 
   return (
     <Box>
-      <PageMeta
-        title={displayName || undefined}
-        description={displayName
-          ? `השמעות ושירים מובילים של ${displayName} ברדיו הישראלי.`
-          : undefined}
-        path={`/artist/${artistId}`}
-        image={heroImageUrl}
-        jsonLd={jsonLd}
-      />
+      {/* Until the artist loads, the tags the server put in the page stay in place. */}
+      {displayName && (
+        <PageMeta
+          title={`${displayName}: השמעות ברדיו`}
+          description={`מתי הושמעו השירים של ${displayName} ברדיו? השמעות אחרונות והשירים המושמעים ביותר.`}
+          path={`/artist/${artistId}`}
+          image={heroImageUrl}
+          jsonLd={jsonLd}
+        />
+      )}
+      {!displayName && detailsQuery.error?.response?.status === 404 && (
+        <PageMeta title="האמן לא נמצא" path={`/artist/${artistId}`} noIndex />
+      )}
 
       <Box dir="rtl" sx={{ mb: 1 }}>
         <Button
@@ -154,7 +158,7 @@ const ArtistPage = () => {
         >
           {displayName.trim().charAt(0).toUpperCase()}
         </Avatar>
-        <Typography variant="h4" gutterBottom>
+        <Typography variant="h4" component="h1" gutterBottom>
           {displayName}
         </Typography>
       </Box>

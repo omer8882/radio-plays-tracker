@@ -27,7 +27,7 @@ const PageMeta = ({ title, description, path, image, jsonLd, noIndex = false }) 
       <meta property="og:title" content={fullTitle} />
       <meta property="og:url" content={canonical} />
       {description && <meta property="og:description" content={description} />}
-      {image && <meta property="og:image" content={image} />}
+      <meta property="og:image" content={image || `${ORIGIN}/favicon.png`} />
 
       <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
 

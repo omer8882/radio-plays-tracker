@@ -1,6 +1,7 @@
 import React from 'react';
 import { Box, Typography, Avatar, Stack, Link } from '@mui/material';
-import { useNavigate } from 'react-router';
+import { Link as RouterLink, useNavigate } from 'react-router';
+import { artistPath } from '../utils/links';
 import StreamingLinks from './StreamingLinks';
 import { AVATAR, RADIUS } from '../theme';
 
@@ -21,7 +22,7 @@ const SongIdentity = ({ song, size = 'md' }) => {
 
   const goToArtist = (artistId) => {
     if (artistId) {
-      navigate(`/artist/${encodeURIComponent(artistId)}`);
+      navigate(artistPath(artistId));
     }
   };
 
@@ -79,10 +80,9 @@ const SongIdentity = ({ song, size = 'md' }) => {
                 {(artist.name || '?').trim().charAt(0).toUpperCase() || '?'}
               </Avatar>
               <Link
-                component="button"
+                component={RouterLink}
+                to={artistPath(artist.id)}
                 variant="body2"
-                onClick={() => goToArtist(artist.id)}
-                sx={{ cursor: 'pointer' }}
               >
                 {artist.name}
               </Link>

@@ -19,7 +19,7 @@ public class UsageController : ControllerBase
     // Keep in step with frontend/radio-plays/src/usage.js.
     private static readonly Dictionary<string, string[]> AllowedLabels = new()
     {
-        ["page_view"] = ["home", "top_hits", "station", "song", "artist", "privacy"],
+        ["page_view"] = ["home", "top_hits", "station", "song", "artist", "contact", "privacy"],
         ["song_open"] = [""],
         ["search_select"] = [""],
         ["time_search"] = [""],

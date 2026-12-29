@@ -5,8 +5,10 @@ import { Link as RouterLink, useLocation } from 'react-router';
 import GlobalSearch from './GlobalSearch';
 
 const NAV_ITEMS = [
-  { to: '/', label: 'כל התחנות' },
-  { to: '/top-hits', label: 'להיטים' }
+  // Hidden on phones, where three tabs do not fit: the site name beside it is the same link.
+  { to: '/', label: 'כל התחנות', hideOnPhone: true },
+  { to: '/top-hits', label: 'להיטים' },
+  { to: '/contact', label: 'צרו קשר' }
 ];
 
 const TopToolbar = () => {
@@ -41,13 +43,14 @@ const TopToolbar = () => {
           <RadioIcon fontSize="small" />
           <Typography
             variant="subtitle1"
+            component="span"
             sx={{ fontWeight: 700, whiteSpace: 'nowrap', fontSize: { xs: '0.9rem', sm: '1rem' } }}
           >
             מה הושמע ברדיו
           </Typography>
         </Box>
 
-        {NAV_ITEMS.map(({ to, label }) => {
+        {NAV_ITEMS.map(({ to, label, hideOnPhone }) => {
           const active = isActive(to);
           return (
             <Button
@@ -56,10 +59,12 @@ const TopToolbar = () => {
               to={to}
               disableRipple={false}
               sx={{
+                display: { xs: hideOnPhone ? 'none' : 'inline-flex', sm: 'inline-flex' },
+                whiteSpace: 'nowrap',
                 color: '#FFFFFF',
                 fontWeight: active ? 700 : 500,
                 borderRadius: 0,
-                px: { xs: 1, sm: 1.5 },
+                px: { xs: 0.5, sm: 1.5 },
                 minWidth: 'auto',
                 borderBottom: '2px solid',
                 borderColor: active ? '#FFFFFF' : 'transparent',

@@ -9,6 +9,7 @@ import LegacyArtistRedirect from './pages/LegacyArtistRedirect';
 import SongPage from './pages/SongPage';
 import StationPage from './pages/StationPage';
 import PrivacyPage from './pages/PrivacyPage';
+import ContactPage from './pages/ContactPage';
 import Footer from './components/Footer';
 import SongDetailsPage from './components/SongDetailsPage';
 import { useSongModal } from './hooks/useSongModal';
@@ -43,6 +44,7 @@ function App() {
           <Route path="/artist/:artistId" element={<ArtistPage />} />
           {/* Legacy ?name= links redirect to the id-based route. */}
           <Route path="/artist" element={<LegacyArtistRedirect />} />
+          <Route path="/contact" element={<ContactPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
