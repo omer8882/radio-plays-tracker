@@ -138,8 +138,8 @@ backup image `postgres:16-alpine` must match the server's major version).
   addresses, visitor ids or search text. Any change that adds an analytics tool,
   cookies, ads, accounts, a third-party host or fuller request logging must update
   `frontend/radio-plays/src/pages/PrivacyPage.jsx` in the same change.
-- `frontend/radio-plays/src/constants/site.js` must hold the operator's name before
-  the page is deployed. `contact@mahushma.com` is a Cloudflare Email Routing rule.
+- `contact@mahushma.com` (in `frontend/radio-plays/src/constants/site.js`) is a
+  Cloudflare Email Routing rule.
 
 ## Required verification
 
